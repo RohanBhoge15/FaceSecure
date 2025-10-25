@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}Login - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <h2 class="fw-bold display-6">
+                    <i class="bi bi-box-arrow-in-right text-primary me-2"></i>Login to Your Account
+                </h2>
+                <p class="text-muted">Authenticate with facial recognition</p>
+            </div>
+
+            <!-- Login Card -->
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-4 p-md-5">
+                    
+                    <!-- Username Input -->
+                    <div class="mb-4">
+                        <label for="loginUsername" class="form-label fw-bold">
+                            <i class="bi bi-person me-1"></i>Username
+                        </label>
+                        <input type="text" class="form-control form-control-lg" 
+                               id="loginUsername" name="username" required
+                               placeholder="Enter your username"
+                               autocomplete="username">
+                        <div class="form-text">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Enter the username you registered with
+                        </div>
+                    </div>
+
+                    <!-- Camera Section -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-camera-video me-1"></i>Face Verification
+                        </label>
+                        
+                        <div class="camera-container">
+                            <div class="position-relative">
+                                <video id="loginVideo" class="camera-feed" autoplay playsinline></video>
+                                <canvas id="loginCanvas" style="display: none;"></canvas>
+                                
+                                <!-- Overlay Canvas -->
+                                <canvas id="loginOverlay" class="overlay-canvas"></canvas>
+                                
+                                <!-- Status Badge -->
+                                <div id="loginStatus" class="detection-status">
+                                    <i class="bi bi-camera me-2"></i>Camera not started
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Liveness Indicator -->
+                    <div class="alert alert-info mb-4" id="livenessAlert">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-eye-fill fs-4 me-3"></i>
+                            <div>
+                                <strong>Liveness Detection Active</strong>
+                                <div id="livenessIndicator" class="small mt-1 text-muted">
+                                    Please make subtle movements...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confidence Meter -->
+                    <div id="confidenceMeterContainer" class="mb-4" style="display: none;">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-speedometer2 me-1"></i>Authentication Confidence
+                        </label>
+                        <div class="progress" style="height: 30px;">
+                            <div id="confidenceMeter" class="progress-bar" role="progressbar" 
+                                 style="width: 0%">
+                                <span id="confidenceValue" class="fw-bold">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Instructions -->
+                    <div class="alert alert-primary mb-4">
+                        <strong><i class="bi bi-lightbulb-fill me-2"></i>Tips for successful authentication:</strong>
+                        <ul class="mb-0 mt-2 small">
+                            <li>Ensure your face is well-lit and clearly visible</li>
+                            <li>Look directly at the camera</li>
+                            <li>Make subtle movements to prove liveness</li>
+                            <li>Remove sunglasses or face coverings</li>
+                        </ul>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-primary btn-lg" 
+                                id="verifyBtn" onclick="performLoginVerification()" disabled>
+                            <i class="bi bi-shield-check me-2"></i>Verify & Login
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" 
+                                onclick="retryVerification()" style="display: none;" id="retryBtn">
+                            <i class="bi bi-arrow-clockwise me-2"></i>Try Again
+                        </button>
+                    </div>
+
+                    <!-- Help Text -->
+                    <div class="text-center mt-4">
+                        <p class="text-muted mb-2">
+                            <i class="bi bi-shield-lock me-1"></i>
+                            Your face data is encrypted and never stored as images
+                        </p>
+                        <p class="text-muted small">
+                            Having trouble? Please ensure camera permissions are granted.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Additional Links -->
+            <div class="text-center mt-4">
+                <p class="text-muted">
+                    Don't have an account? 
+                    <a href="{{ url_for('auth.register_page') }}" class="text-decoration-none fw-bold">
+                        Register here
+                    </a>
+                </p>
+                <p class="text-muted">
+                    <a href="{{ url_for('index') }}" class="text-decoration-none">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Home
+                    </a>
+                </p>
+            </div>
+
+            <!-- Security Notice -->
+            <div class="card border-0 bg-light mt-4">
+                <div class="card-body text-center">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Maximum 5 login attempts allowed. Account will be locked for 30 minutes after exceeding attempts.
+                    </small>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .camera-container {
+        background: #000;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .camera-feed {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    #livenessAlert {
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .detection-status {
+        animation: slideInLeft 0.5s ease;
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+<script src="{{ url_for('static', filename='js/face_verify.js') }}"></script>
+
+<script>
+    // Auto-start camera when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(() => {
+            initializeLoginCamera();
+        }, 500);
+    });
+
+    // Focus username input
+    document.getElementById('loginUsername').focus();
+
+    // Enable verify button when username is entered
+    document.getElementById('loginUsername').addEventListener('input', function() {
+        const username = this.value.trim();
+        const verifyBtn = document.getElementById('verifyBtn');
+        
+        if (username.length >= 3 && verificationCamera && verificationCamera.isActive()) {
+            verifyBtn.disabled = false;
+        } else {
+            verifyBtn.disabled = true;
+        }
+    });
+
+    // Allow Enter key to submit
+    document.getElementById('loginUsername').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            const verifyBtn = document.getElementById('verifyBtn');
+            if (!verifyBtn.disabled) {
+                performLoginVerification();
+            }
+        }
+    });
+</script>
+{% endblock %}

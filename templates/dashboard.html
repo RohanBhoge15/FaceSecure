@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 bg-gradient-primary text-white shadow-lg">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="fw-bold mb-2">
+                                <i class="bi bi-person-circle me-2"></i>
+                                Welcome back, {{ session.username }}!
+                            </h2>
+                            <p class="mb-0 opacity-75">
+                                <i class="bi bi-shield-check me-2"></i>
+                                Your files are secure and encrypted
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                            <button class="btn btn-light" id="refreshFilesBtn">
+                                <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm hover-lift">
+                <div class="card-body text-center">
+                    <i class="bi bi-files display-4 text-primary mb-2"></i>
+                    <h3 class="fw-bold mb-1" id="totalFiles">0</h3>
+                    <p class="text-muted mb-0 small">Total Files</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm hover-lift">
+                <div class="card-body text-center">
+                    <i class="bi bi-hdd display-4 text-info mb-2"></i>
+                    <h3 class="fw-bold mb-1" id="totalStorage">0 MB</h3>
+                    <p class="text-muted mb-0 small">Storage Used</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm hover-lift">
+                <div class="card-body text-center">
+                    <i class="bi bi-lock-fill display-4 text-danger mb-2"></i>
+                    <h3 class="fw-bold mb-1" id="lockedFiles">0</h3>
+                    <p class="text-muted mb-0 small">Locked Files</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm hover-lift">
+                <div class="card-body text-center">
+                    <i class="bi bi-unlock-fill display-4 text-success mb-2"></i>
+                    <h3 class="fw-bold mb-1" id="unlockedFiles">0</h3>
+                    <p class="text-muted mb-0 small">Unlocked Files</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Upload Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pt-4 pb-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-cloud-upload me-2 text-primary"></i>Upload Files
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="fileDropZone" class="drop-zone mb-3">
+                        <i class="bi bi-cloud-arrow-up display-1 text-muted mb-3"></i>
+                        <h5 class="fw-bold mb-2">Drag & Drop Files Here</h5>
+                        <p class="text-muted mb-3">or</p>
+                        <button type="button" class="btn btn-primary" id="browseBtn">
+                            <i class="bi bi-folder2-open me-2"></i>Browse Files
+                        </button>
+                        <input type="file" id="fileInput" multiple style="display: none;" 
+                               accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,.gif">
+                        <p class="text-muted small mt-3 mb-0">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Supported formats: PDF, DOCX, TXT, PNG, JPG, JPEG, GIF (Max 10MB)
+                        </p>
+                    </div>
+
+                    <!-- Upload List -->
+                    <div id="uploadList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Management Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pt-4 pb-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h5 class="mb-0 fw-bold">
+                                <i class="bi bi-folder-fill me-2 text-primary"></i>My Files
+                            </h5>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control form-control-sm" 
+                                           id="fileSearch" placeholder="🔍 Search files...">
+                                </div>
+                                <div class="col-md-6">
+                                    <select class="form-select form-select-sm" id="sortFiles">
+                                        <option value="date-desc">Newest First</option>
+                                        <option value="date-asc">Oldest First</option>
+                                        <option value="name-asc">Name (A-Z)</option>
+                                        <option value="name-desc">Name (Z-A)</option>
+                                        <option value="size-desc">Largest First</option>
+                                        <option value="size-asc">Smallest First</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row" id="fileList">
+                        <!-- Files will be dynamically loaded here -->
+                        <div class="col-12 text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="text-muted mt-3">Loading your files...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="previewModalLabel">
+                    <i class="bi bi-eye me-2"></i>File Preview
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="previewContent">
+                <!-- Preview content will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-2"></i>Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Unlock Modal -->
+<div class="modal fade" id="unlockModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-gradient-primary text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-unlock me-2"></i>Unlock File - Face Verification Required
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-shield-exclamation me-2"></i>
+                    <strong>Security Check:</strong> Please verify your identity to unlock this file.
+                </div>
+
+                <!-- Camera Section -->
+                <div class="camera-container mb-3">
+                    <div class="position-relative">
+                        <video id="unlockVideo" class="camera-feed" autoplay playsinline></video>
+                        <canvas id="unlockCanvas" style="display: none;"></canvas>
+                        
+                        <!-- Overlay Canvas -->
+                        <canvas id="unlockOverlay" class="overlay-canvas"></canvas>
+                        
+                        <!-- Status Badge -->
+                        <div id="unlockStatus" class="detection-status">
+                            <i class="bi bi-camera me-2"></i>Initializing...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Position your face in front of the camera and click "Verify & Unlock"
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-2"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-success" id="unlockVerifyBtn" 
+                        onclick="performUnlockVerification()" disabled>
+                    <i class="bi bi-shield-check me-2"></i>Verify & Unlock
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-lift {
+        transition: all 0.3s ease;
+    }
+
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.175) !important;
+    }
+
+    .drop-zone {
+        border: 3px dashed #ccc;
+        border-radius: 15px;
+        padding: 3rem 2rem;
+        text-align: center;
+        background: #fafbfc;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .drop-zone:hover {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+        transform: scale(1.02);
+    }
+
+    .drop-zone.drag-active {
+        border-color: #667eea;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        transform: scale(1.05);
+    }
+
+    .drop-zone.drag-active .text-muted {
+        color: white !important;
+    }
+
+    .file-card {
+        transition: all 0.3s ease;
+    }
+
+    .file-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.175) !important;
+    }
+
+    .camera-container {
+        background: #000;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .camera-feed {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+<script src="{{ url_for('static', filename='js/face_verify.js') }}"></script>
+<script src="{{ url_for('static', filename='js/file_upload.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+<script>
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,877 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    
+    <!-- Admin Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 bg-gradient-primary text-white shadow-lg">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="fw-bold mb-2">
+                                <i class="bi bi-gear-fill me-2"></i>
+                                Admin Dashboard
+                            </h2>
+                            <p class="mb-0 opacity-75">
+                                <i class="bi bi-shield-check me-2"></i>
+                                System monitoring and analytics
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                            <button class="btn btn-light me-2" id="refreshStatsBtn">
+                                <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+                            </button>
+                            <button class="btn btn-warning" id="generateChartsBtn">
+                                <i class="bi bi-graph-up me-2"></i>Generate Charts
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm hover-lift h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-people-fill display-4 text-primary mb-2"></i>
+                    <h3 class="fw-bold mb-1" id="stat-total-users">-</h3>
+                    <p class="text-muted mb-0 small">Total Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm hover-lift h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-file-earmark-lock-fill display-4 text-info mb-2"></i>
+                    <h3 class="fw-bold mb-1" id="stat-total-files">-</h3>
+                    <p class="text-muted mb-0 small">Total Files</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm hover-lift h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-check-circle-fill display-4 text-success mb-2"></i>
+                    <h3 class="fw-bold mb-1" id="stat-success-rate">-</h3>
+                    <p class="text-muted mb-0 small">Success Rate</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm hover-lift h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-activity display-4 text-danger mb-2"></i>
+                    <h3 class="fw-bold mb-1" id="stat-today-logins">-</h3>
+                    <p class="text-muted mb-0 small">Today's Logins</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <ul class="nav nav-tabs card-header-tabs" id="adminTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#overview" type="button" role="tab">
+                                <i class="bi bi-speedometer2 me-2"></i>Overview
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="users-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#users" type="button" role="tab">
+                                <i class="bi bi-people me-2"></i>Users
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="analytics-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#analytics" type="button" role="tab">
+                                <i class="bi bi-graph-up-arrow me-2"></i>Analytics
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="logs-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#logs" type="button" role="tab">
+                                <i class="bi bi-journal-text me-2"></i>Logs
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="system-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#system" type="button" role="tab">
+                                <i class="bi bi-cpu me-2"></i>System Health
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content" id="adminTabsContent">
+                        
+                        <!-- Overview Tab -->
+                        <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                            <h5 class="fw-bold mb-4">
+                                <i class="bi bi-speedometer2 me-2 text-primary"></i>System Overview
+                            </h5>
+                            
+                            <div class="row">
+                                <!-- User Statistics -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card bg-light border-0">
+                                        <div class="card-body">
+                                            <h6 class="fw-bold mb-3">
+                                                <i class="bi bi-people-fill me-2 text-primary"></i>User Statistics
+                                            </h6>
+                                            <div class="row g-3">
+                                                <div class="col-6">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">Active Users</small>
+                                                        <h4 class="fw-bold mb-0" id="overview-active-users">-</h4>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">New Today</small>
+                                                        <h4 class="fw-bold mb-0" id="overview-new-users">-</h4>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">Locked Accounts</small>
+                                                        <h4 class="fw-bold mb-0 text-danger" id="overview-locked">-</h4>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">High Quality</small>
+                                                        <h4 class="fw-bold mb-0 text-success" id="overview-high-quality">-</h4>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Authentication Statistics -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card bg-light border-0">
+                                        <div class="card-body">
+                                            <h6 class="fw-bold mb-3">
+                                                <i class="bi bi-shield-check me-2 text-success"></i>Authentication Stats
+                                            </h6>
+                                            <div class="row g-3">
+                                                <div class="col-6">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">Total Attempts</small>
+                                                        <h4 class="fw-bold mb-0" id="overview-total-attempts">-</h4>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">Success Rate</small>
+                                                        <h4 class="fw-bold mb-0 text-success" id="overview-success-rate">-</h4>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">Avg Confidence</small>
+                                                        <h4 class="fw-bold mb-0" id="overview-avg-confidence">-</h4>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">Failed (24h)</small>
+                                                        <h4 class="fw-bold mb-0 text-danger" id="overview-recent-failures">-</h4>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- File Statistics -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card bg-light border-0">
+                                        <div class="card-body">
+                                            <h6 class="fw-bold mb-3">
+                                                <i class="bi bi-folder-fill me-2 text-info"></i>File Statistics
+                                            </h6>
+                                            <div class="row g-3">
+                                                <div class="col-6">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">Total Files</small>
+                                                        <h4 class="fw-bold mb-0" id="overview-total-files">-</h4>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">Storage Used</small>
+                                                        <h4 class="fw-bold mb-0" id="overview-storage">-</h4>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">Locked Files</small>
+                                                        <h4 class="fw-bold mb-0 text-warning" id="overview-locked-files">-</h4>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">Total Accesses</small>
+                                                        <h4 class="fw-bold mb-0" id="overview-file-accesses">-</h4>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Database Info -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card bg-light border-0">
+                                        <div class="card-body">
+                                            <h6 class="fw-bold mb-3">
+                                                <i class="bi bi-database-fill me-2 text-warning"></i>Database Info
+                                            </h6>
+                                            <div class="row g-3">
+                                                <div class="col-12">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">Status</small>
+                                                        <h5 class="fw-bold mb-0" id="overview-db-status">
+                                                            <span class="badge bg-success">Connected</span>
+                                                        </h5>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">Database Size</small>
+                                                        <h4 class="fw-bold mb-0" id="overview-db-size">-</h4>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="stat-item">
+                                                        <small class="text-muted">Total Records</small>
+                                                        <h4 class="fw-bold mb-0" id="overview-db-records">-</h4>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Users Tab -->
+                        <div class="tab-pane fade" id="users" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="fw-bold mb-0">
+                                    <i class="bi bi-people me-2 text-primary"></i>User Management
+                                </h5>
+                                <button class="btn btn-primary btn-sm" id="refreshUsersBtn">
+                                    <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+                                </button>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="usersTable">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Username</th>
+                                            <th>Email</th>
+                                            <th>Quality</th>
+                                            <th>Status</th>
+                                            <th>Created</th>
+                                            <th>Last Login</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTableBody">
+                                        <tr>
+                                            <td colspan="8" class="text-center py-4">
+                                                <div class="spinner-border text-primary" role="status">
+                                                    <span class="visually-hidden">Loading...</span>
+                                                </div>
+                                                <p class="text-muted mt-2">Loading users...</p>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Analytics Tab -->
+                        <div class="tab-pane fade" id="analytics" role="tabpanel">
+                            <h5 class="fw-bold mb-4">
+                                <i class="bi bi-graph-up-arrow me-2 text-primary"></i>Analytics & Visualizations
+                            </h5>
+
+                            <div id="chartsContainer">
+                                <div class="text-center py-5">
+                                    <i class="bi bi-graph-up display-1 text-muted mb-3"></i>
+                                    <h5 class="text-muted">Click "Generate Charts" to view analytics</h5>
+                                    <button class="btn btn-primary mt-3" onclick="generateCharts()">
+                                        <i class="bi bi-graph-up me-2"></i>Generate Charts
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Logs Tab -->
+                        <div class="tab-pane fade" id="logs" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="fw-bold mb-0">
+                                    <i class="bi bi-journal-text me-2 text-primary"></i>System Logs
+                                </h5>
+                                <div>
+                                    <select class="form-select form-select-sm d-inline-block w-auto me-2" id="logTypeFilter">
+                                        <option value="login">Login Attempts</option>
+                                        <option value="file">File Access</option>
+                                        <option value="system">System Events</option>
+                                    </select>
+                                    <button class="btn btn-primary btn-sm" id="refreshLogsBtn">
+                                        <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover table-sm" id="logsTable">
+                                    <thead class="table-dark">
+                                        <tr id="logsTableHeader">
+                                            <!-- Headers will be dynamically updated -->
+                                        </tr>
+                                    </thead>
+                                    <tbody id="logsTableBody">
+                                        <tr>
+                                            <td colspan="8" class="text-center py-4">
+                                                <div class="spinner-border text-primary" role="status">
+                                                    <span class="visually-hidden">Loading...</span>
+                                                </div>
+                                                <p class="text-muted mt-2">Loading logs...</p>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- System Health Tab -->
+                        <div class="tab-pane fade" id="system" role="tabpanel">
+                            <h5 class="fw-bold mb-4">
+                                <i class="bi bi-cpu me-2 text-primary"></i>System Health
+                            </h5>
+
+                            <div class="row">
+                                <div class="col-md-4 mb-4">
+                                    <div class="card border-0 bg-light">
+                                        <div class="card-body text-center">
+                                            <i class="bi bi-cpu-fill display-4 text-primary mb-3"></i>
+                                            <h6 class="fw-bold">CPU Usage</h6>
+                                            <h3 class="fw-bold mb-2" id="system-cpu">-</h3>
+                                            <div class="progress" style="height: 10px;">
+                                                <div id="system-cpu-bar" class="progress-bar bg-primary" 
+                                                     role="progressbar" style="width: 0%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-4">
+                                    <div class="card border-0 bg-light">
+                                        <div class="card-body text-center">
+                                            <i class="bi bi-memory display-4 text-info mb-3"></i>
+                                            <h6 class="fw-bold">Memory Usage</h6>
+                                            <h3 class="fw-bold mb-2" id="system-memory">-</h3>
+                                            <div class="progress" style="height: 10px;">
+                                                <div id="system-memory-bar" class="progress-bar bg-info" 
+                                                     role="progressbar" style="width: 0%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-4">
+                                    <div class="card border-0 bg-light">
+                                        <div class="card-body text-center">
+                                            <i class="bi bi-hdd-fill display-4 text-warning mb-3"></i>
+                                            <h6 class="fw-bold">Disk Usage</h6>
+                                            <h3 class="fw-bold mb-2" id="system-disk">-</h3>
+                                            <div class="progress" style="height: 10px;">
+                                                <div id="system-disk-bar" class="progress-bar bg-warning" 
+                                                     role="progressbar" style="width: 0%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="fw-bold mb-3">
+                                        <i class="bi bi-info-circle me-2"></i>System Information
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p class="mb-2">
+                                                <strong>Memory:</strong> 
+                                                <span id="system-memory-details">-</span>
+                                            </p>
+                                            <p class="mb-2">
+                                                <strong>Disk:</strong> 
+                                                <span id="system-disk-details">-</span>
+                                            </p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-2">
+                                                <strong>Database:</strong> 
+                                                <span id="system-db-status" class="badge bg-success">Connected</span>
+                                            </p>
+                                            <p class="mb-2">
+                                                <strong>DB Size:</strong> 
+                                                <span id="system-db-size">-</span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .hover-lift {
+        transition: all 0.3s ease;
+    }
+
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.175) !important;
+    }
+
+    .stat-item {
+        padding: 0.5rem;
+    }
+
+    .nav-tabs .nav-link {
+        color: #6c757d;
+        font-weight: 600;
+        border: none;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+    .nav-tabs .nav-link:hover {
+        border-bottom-color: #667eea;
+        color: #667eea;
+    }
+
+    .nav-tabs .nav-link.active {
+        color: #667eea;
+        border-bottom-color: #667eea;
+        background: transparent;
+    }
+
+    .table thead {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .table-hover tbody tr:hover {
+        background: rgba(102, 126, 234, 0.05);
+        cursor: pointer;
+    }
+
+    #chartsContainer img {
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+        margin-bottom: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load statistics on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadStatistics();
+        loadUsers();
+        loadLogs('login');
+        
+        // Auto-refresh every 30 seconds
+        setInterval(loadStatistics, 30000);
+    });
+
+    // Refresh statistics
+    document.getElementById('refreshStatsBtn').addEventListener('click', loadStatistics);
+    document.getElementById('refreshUsersBtn').addEventListener('click', loadUsers);
+    document.getElementById('refreshLogsBtn').addEventListener('click', function() {
+        const logType = document.getElementById('logTypeFilter').value;
+        loadLogs(logType);
+    });
+
+    // Log type filter
+    document.getElementById('logTypeFilter').addEventListener('change', function() {
+        loadLogs(this.value);
+    });
+
+    // Generate charts button
+    document.getElementById('generateChartsBtn').addEventListener('click', generateCharts);
+
+    // Load statistics
+    function loadStatistics() {
+        showLoading('Loading statistics...');
+        
+        fetch('/api/admin/statistics')
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                
+                if (data.success) {
+                    updateStatistics(data.statistics);
+                } else {
+                    showAlert('Failed to load statistics', 'danger');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                console.error('Error loading statistics:', error);
+                showAlert('Error loading statistics', 'danger');
+            });
+    }
+
+    // Update statistics display
+    function updateStatistics(stats) {
+        // Quick stats
+        document.getElementById('stat-total-users').textContent = stats.total_users || 0;
+        document.getElementById('stat-total-files').textContent = stats.total_files || 0;
+        document.getElementById('stat-success-rate').textContent = (stats.success_rate || 0) + '%';
+        document.getElementById('stat-today-logins').textContent = stats.today_logins || 0;
+
+        // Overview tab
+        document.getElementById('overview-active-users').textContent = stats.active_users_7d || 0;
+        document.getElementById('overview-new-users').textContent = stats.new_users_today || 0;
+        document.getElementById('overview-locked').textContent = stats.locked_accounts || 0;
+        document.getElementById('overview-high-quality').textContent = stats.high_quality_users || 0;
+
+        document.getElementById('overview-total-attempts').textContent = stats.total_login_attempts || 0;
+        document.getElementById('overview-success-rate').textContent = (stats.success_rate || 0) + '%';
+        document.getElementById('overview-avg-confidence').textContent = (stats.avg_confidence_score || 0) + '%';
+        document.getElementById('overview-recent-failures').textContent = stats.recent_failures_24h || 0;
+
+        document.getElementById('overview-total-files').textContent = stats.total_files || 0;
+        document.getElementById('overview-storage').textContent = stats.total_storage_mb + ' MB' || '0 MB';
+        document.getElementById('overview-locked-files').textContent = stats.locked_files || 0;
+        document.getElementById('overview-file-accesses').textContent = stats.total_file_accesses || 0;
+
+        document.getElementById('overview-db-size').textContent = stats.database_size || '-';
+        const totalRecords = (stats.total_users || 0) + (stats.total_files || 0) + (stats.total_login_attempts || 0);
+        document.getElementById('overview-db-records').textContent = totalRecords;
+
+        // System health
+        if (stats.cpu_usage_percent !== undefined) {
+            document.getElementById('system-cpu').textContent = stats.cpu_usage_percent.toFixed(1) + '%';
+            document.getElementById('system-cpu-bar').style.width = stats.cpu_usage_percent + '%';
+        }
+
+        if (stats.memory_usage_percent !== undefined) {
+            document.getElementById('system-memory').textContent = stats.memory_usage_percent.toFixed(1) + '%';
+            document.getElementById('system-memory-bar').style.width = stats.memory_usage_percent + '%';
+            document.getElementById('system-memory-details').textContent = 
+                `${stats.memory_used_mb} MB / ${stats.memory_total_mb} MB`;
+        }
+
+        if (stats.disk_usage_percent !== undefined) {
+            document.getElementById('system-disk').textContent = stats.disk_usage_percent.toFixed(1) + '%';
+            document.getElementById('system-disk-bar').style.width = stats.disk_usage_percent + '%';
+            document.getElementById('system-disk-details').textContent = 
+                `${stats.disk_used_gb} GB / ${stats.disk_total_gb} GB`;
+        }
+
+        if (stats.database_size) {
+            document.getElementById('system-db-size').textContent = stats.database_size;
+        }
+    }
+
+    // Load users
+    function loadUsers() {
+        fetch('/api/admin/users')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayUsers(data.users);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading users:', error);
+            });
+    }
+
+    // Display users in table
+    function displayUsers(users) {
+        const tbody = document.getElementById('usersTableBody');
+        
+        if (!users || users.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No users found</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = users.map(user => `
+            <tr>
+                <td>${user.id}</td>
+                <td><strong>${escapeHtml(user.username)}</strong></td>
+                <td>${escapeHtml(user.email)}</td>
+                <td><span class="badge bg-${getQualityColor(user.quality_score)}">${user.quality_score}</span></td>
+                <td>
+                    ${user.is_active ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>'}
+                    ${user.is_locked ? '<span class="badge bg-danger ms-1">Locked</span>' : ''}
+                </td>
+                <td><small>${formatDate(user.created_at)}</small></td>
+                <td><small>${user.last_login ? formatDate(user.last_login) : 'Never'}</small></td>
+                <td>
+                    ${user.is_locked ? 
+                        `<button class="btn btn-sm btn-success" onclick="unlockUser(${user.id})">
+                            <i class="bi bi-unlock"></i>
+                        </button>` : ''}
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // Load logs
+    function loadLogs(type) {
+        let endpoint = '';
+        
+        switch(type) {
+            case 'login':
+                endpoint = '/api/admin/logs/login';
+                break;
+            case 'file':
+                endpoint = '/api/admin/logs/file-access';
+                break;
+            case 'system':
+                endpoint = '/api/admin/logs/system';
+                break;
+        }
+
+        fetch(endpoint)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayLogs(data.logs, type);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading logs:', error);
+            });
+    }
+
+    // Display logs
+    function displayLogs(logs, type) {
+        const tbody = document.getElementById('logsTableBody');
+        const thead = document.getElementById('logsTableHeader');
+
+        // Set headers based on log type
+        if (type === 'login') {
+            thead.innerHTML = `
+                <th>ID</th>
+                <th>Username</th>
+                <th>Status</th>
+                <th>Confidence</th>
+                <th>IP Address</th>
+                <th>Time</th>
+            `;
+            
+            if (!logs || logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No logs found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = logs.map(log => `
+                <tr>
+                    <td>${log.id}</td>
+                    <td>${escapeHtml(log.username)}</td>
+                    <td>
+                        ${log.success ? 
+                            '<span class="badge bg-success">Success</span>' : 
+                            '<span class="badge bg-danger">Failed</span>'}
+                    </td>
+                    <td>${log.confidence_score ? log.confidence_score.toFixed(1) + '%' : '-'}</td>
+                    <td><code>${log.ip_address || '-'}</code></td>
+                    <td><small>${formatDate(log.attempt_time)}</small></td>
+                </tr>
+            `).join('');
+        } else if (type === 'file') {
+            thead.innerHTML = `
+                <th>ID</th>
+                <th>Username</th>
+                <th>Filename</th>
+                <th>Action</th>
+                <th>IP Address</th>
+                <th>Time</th>
+            `;
+            
+            if (!logs || logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No logs found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = logs.map(log => `
+                <tr>
+                    <td>${log.id}</td>
+                    <td>${escapeHtml(log.username)}</td>
+                    <td>${escapeHtml(log.filename)}</td>
+                    <td><span class="badge bg-info">${log.action}</span></td>
+                    <td><code>${log.ip_address || '-'}</code></td>
+                    <td><small>${formatDate(log.access_time)}</small></td>
+                </tr>
+            `).join('');
+        }
+    }
+
+    // Generate charts
+    function generateCharts() {
+        showLoading('Generating analytics charts...');
+
+        fetch('/api/admin/charts/generate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+            
+            if (data.success) {
+                displayCharts(data.charts);
+                showAlert('Charts generated successfully!', 'success', 3000);
+            } else {
+                showAlert('Failed to generate charts', 'danger');
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            console.error('Error generating charts:', error);
+            showAlert('Error generating charts', 'danger');
+        });
+    }
+
+    // Display charts
+    function displayCharts(charts) {
+        const container = document.getElementById('chartsContainer');
+        
+        let html = '<div class="row">';
+        
+        if (charts.authentication) {
+            html += `
+                <div class="col-12 mb-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-graph-up me-2"></i>Authentication Trends
+                    </h6>
+                    <img src="/static/charts/${charts.authentication}?t=${Date.now()}" alt="Authentication Chart" class="img-fluid">
+                </div>
+            `;
+        }
+
+        if (charts.file_access) {
+            html += `
+                <div class="col-12 mb-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-file-bar-graph me-2"></i>File Access Patterns
+                    </h6>
+                    <img src="/static/charts/${charts.file_access}?t=${Date.now()}" alt="File Access Chart" class="img-fluid">
+                </div>
+            `;
+        }
+
+        if (charts.user_distribution) {
+            html += `
+                <div class="col-12 mb-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-people me-2"></i>User Distribution
+                    </h6>
+                    <img src="/static/charts/${charts.user_distribution}?t=${Date.now()}" alt="User Distribution Chart" class="img-fluid">
+                </div>
+            `;
+        }
+
+        if (charts.system_health) {
+            html += `
+                <div class="col-12 mb-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-cpu me-2"></i>System Health
+                    </h6>
+                    <img src="/static/charts/${charts.system_health}?t=${Date.now()}" alt="System Health Chart" class="img-fluid">
+                </div>
+            `;
+        }
+
+        html += '</div>';
+        
+        container.innerHTML = html;
+    }
+
+    // Unlock user
+    function unlockUser(userId) {
+        if (!confirm('Are you sure you want to unlock this user account?')) {
+            return;
+        }
+
+        fetch(`/api/admin/users/${userId}/unlock`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showAlert(data.message, 'success', 3000);
+                loadUsers();
+            } else {
+                showAlert(data.message, 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('Error unlocking user:', error);
+            showAlert('Error unlocking user', 'danger');
+        });
+    }
+
+    // Helper functions
+    function getQualityColor(quality) {
+        if (quality === 'HIGH') return 'success';
+        if (quality === 'MEDIUM') return 'warning';
+        return 'danger';
+    }
+
+    function escapeHtml(text) {
+        const map = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        };
+        return String(text).replace(/[&<>"']/g, m => map[m]);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - Advanced Face-Based File Security{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-gradient-primary text-white py-5">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h1 class="display-4 fw-bold mb-4 animate-fade-in">
+                    Secure Your Files with Your Face
+                </h1>
+                <p class="lead mb-4 animate-fade-in-delay-1">
+                    Advanced facial recognition technology meets military-grade encryption. 
+                    Protect your sensitive files with the most secure biometric authentication system.
+                </p>
+                <div class="d-flex gap-3 animate-fade-in-delay-2">
+                    <a href="{{ url_for('auth.register_page') }}" class="btn btn-light btn-lg px-4">
+                        <i class="bi bi-person-plus me-2"></i>Get Started
+                    </a>
+                    <a href="{{ url_for('auth.login_page') }}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </a>
+                </div>
+                <div class="mt-4">
+                    <small class="opacity-75">
+                        <i class="bi bi-shield-check me-2"></i>100% Secure • No Image Storage • Privacy First
+                    </small>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center animate-fade-in-delay-3">
+                <div class="hero-icon-container">
+                    <i class="bi bi-shield-lock-fill display-1" style="font-size: 15rem; opacity: 0.9;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold display-6 mb-3">Why Choose FaceSecure?</h2>
+            <p class="text-muted">State-of-the-art security features designed for your protection</p>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Feature 1 -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 80px; height: 80px;">
+                            <i class="bi bi-person-check-fill text-primary fs-1"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Facial Recognition</h5>
+                        <p class="card-text text-muted">
+                            Advanced multi-algorithm face detection and verification using OpenCV. 
+                            Captures 5 frames for maximum accuracy.
+                        </p>
+                        <ul class="list-unstyled text-start small mt-3">
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Haar Cascade Detection</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>164-Feature Vector</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>85%+ Confidence Match</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Feature 2 -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 80px; height: 80px;">
+                            <i class="bi bi-lock-fill text-success fs-1"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">AES-256 Encryption</h5>
+                        <p class="card-text text-muted">
+                            Military-grade encryption for all your files. Each file gets a unique 
+                            encryption key with salt-based protection.
+                        </p>
+                        <ul class="list-unstyled text-start small mt-3">
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Fernet Cipher</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>PBKDF2 Key Derivation</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>100K Iterations</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Feature 3 -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 80px; height: 80px;">
+                            <i class="bi bi-eye-fill text-warning fs-1"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Liveness Detection</h5>
+                        <p class="card-text text-muted">
+                            Optical flow analysis prevents spoofing attacks with photos or videos. 
+                            Real-time movement verification required.
+                        </p>
+                        <ul class="list-unstyled text-start small mt-3">
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Optical Flow Tracking</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Moiré Pattern Detection</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Anti-Spoofing</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Feature 4 -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 80px; height: 80px;">
+                            <i class="bi bi-file-earmark-lock-fill text-danger fs-1"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Secure File Storage</h5>
+                        <p class="card-text text-muted">
+                            Upload, encrypt, and manage files up to 10MB. Files are locked by default 
+                            and require face verification to access.
+                        </p>
+                        <ul class="list-unstyled text-start small mt-3">
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>PDF, DOCX, TXT, Images</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Auto-Lock After 5 Minutes</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Secure Deletion</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Feature 5 -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 80px; height: 80px;">
+                            <i class="bi bi-graph-up-arrow text-info fs-1"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Quality Assessment</h5>
+                        <p class="card-text text-muted">
+                            Real-time image quality analysis ensures optimal authentication. 
+                            Brightness, sharpness, and contrast checks.
+                        </p>
+                        <ul class="list-unstyled text-start small mt-3">
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Adaptive Thresholds</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Blur Detection</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Quality Scoring</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Feature 6 -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-secondary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 80px; height: 80px;">
+                            <i class="bi bi-clipboard-data-fill text-secondary fs-1"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Admin Analytics</h5>
+                        <p class="card-text text-muted">
+                            Comprehensive dashboard with real-time statistics, charts, and system 
+                            health monitoring for administrators.
+                        </p>
+                        <ul class="list-unstyled text-start small mt-3">
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>User Management</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Access Logs</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Performance Metrics</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold display-6 mb-3">How It Works</h2>
+            <p class="text-muted">Simple, secure, and seamless in just 3 steps</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="step-number bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width: 60px; height: 60px; font-size: 1.5rem; font-weight: bold;">
+                        1
+                    </div>
+                    <h5 class="fw-bold mb-3">Register Your Face</h5>
+                    <p class="text-muted">
+                        Sign up with your username and email. Our system captures 5 frames of your face 
+                        and creates a secure feature template. No images are stored!
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="step-number bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width: 60px; height: 60px; font-size: 1.5rem; font-weight: bold;">
+                        2
+                    </div>
+                    <h5 class="fw-bold mb-3">Upload & Encrypt</h5>
+                    <p class="text-muted">
+                        Upload your sensitive files through our secure interface. Files are automatically 
+                        encrypted with AES-256 and stored safely.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="step-number bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width: 60px; height: 60px; font-size: 1.5rem; font-weight: bold;">
+                        3
+                    </div>
+                    <h5 class="fw-bold mb-3">Access with Your Face</h5>
+                    <p class="text-muted">
+                        To unlock and access your files, simply verify your identity with facial recognition. 
+                        Quick, secure, and hands-free!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Security Stats Section -->
+<section class="py-5 bg-gradient-primary text-white">
+    <div class="container py-4">
+        <div class="row text-center g-4">
+            <div class="col-md-3">
+                <i class="bi bi-speedometer2 display-4 mb-3"></i>
+                <h3 class="fw-bold mb-2">60 FPS</h3>
+                <p class="mb-0 opacity-75">Real-time Video Processing</p>
+            </div>
+            <div class="col-md-3">
+                <i class="bi bi-clock-fill display-4 mb-3"></i>
+                <h3 class="fw-bold mb-2">&lt; 1.5s</h3>
+                <p class="mb-0 opacity-75">Authentication Time</p>
+            </div>
+            <div class="col-md-3">
+                <i class="bi bi-shield-fill-check display-4 mb-3"></i>
+                <h3 class="fw-bold mb-2">5 Layers</h3>
+                <p class="mb-0 opacity-75">Security Protection</p>
+            </div>
+            <div class="col-md-3">
+                <i class="bi bi-star-fill display-4 mb-3"></i>
+                <h3 class="fw-bold mb-2">164 Features</h3>
+                <p class="mb-0 opacity-75">Face Recognition Accuracy</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-light">
+    <div class="container py-4">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mb-4 mb-lg-0">
+                <h2 class="fw-bold mb-3">Ready to Secure Your Files?</h2>
+                <p class="text-muted mb-0">
+                    Join FaceSecure today and experience the next generation of file security. 
+                    Your face is your password – no more forgotten credentials!
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="{{ url_for('auth.register_page') }}" class="btn btn-primary btn-lg px-5">
+                    <i class="bi bi-rocket-takeoff-fill me-2"></i>Get Started Now
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Technologies Section -->
+<section class="py-5">
+    <div class="container py-4">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold display-6 mb-3">Built With Cutting-Edge Technology</h2>
+            <p class="text-muted">Industry-standard tools and frameworks</p>
+        </div>
+        
+        <div class="row g-3 text-center">
+            <div class="col-6 col-md-3">
+                <div class="p-3 border rounded">
+                    <i class="bi bi-camera-video-fill text-primary fs-1 mb-2"></i>
+                    <h6 class="fw-bold mb-0">OpenCV</h6>
+                    <small class="text-muted">Computer Vision</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 border rounded">
+                    <i class="bi bi-server text-success fs-1 mb-2"></i>
+                    <h6 class="fw-bold mb-0">Flask</h6>
+                    <small class="text-muted">Web Framework</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 border rounded">
+                    <i class="bi bi-database-fill text-warning fs-1 mb-2"></i>
+                    <h6 class="fw-bold mb-0">MySQL</h6>
+                    <small class="text-muted">Database</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 border rounded">
+                    <i class="bi bi-palette-fill text-danger fs-1 mb-2"></i>
+                    <h6 class="fw-bold mb-0">Bootstrap 5</h6>
+                    <small class="text-muted">UI Framework</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 60vh;
+    }
+    
+    .hover-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .hover-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.175) !important;
+    }
+    
+    .animate-fade-in {
+        animation: fadeIn 1s ease-in;
+    }
+    
+    .animate-fade-in-delay-1 {
+        animation: fadeIn 1s ease-in 0.2s both;
+    }
+    
+    .animate-fade-in-delay-2 {
+        animation: fadeIn 1s ease-in 0.4s both;
+    }
+    
+    .animate-fade-in-delay-3 {
+        animation: fadeIn 1s ease-in 0.6s both;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+</style>
+{% endblock %}
