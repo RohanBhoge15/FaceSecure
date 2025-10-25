@@ -677,45 +677,4 @@ Contributions are welcome! Please follow these steps:
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
----
 
-## 👨‍💻 Author
-
-**FaceSecure Development Team**
-
----
-
-## 📞 Support
-
-For issues, questions, or suggestions:
-- Open an issue on GitHub
-- Check QUICKSTART.MD for quick setup
-- Review API documentation above
-
----
-
-## 🙏 Acknowledgments
-
-- OpenCV for face detection
-- Flask for web framework
-- Bootstrap for UI framework
-- MySQL for database
-- All contributors and users
-
----
-
-## 📈 Roadmap
-
-- [ ] Mobile app (iOS/Android)
-- [ ] Multi-factor authentication (MFA)
-- [ ] Cloud storage integration
-- [ ] Advanced analytics dashboard
-- [ ] Biometric template encryption
-- [ ] Distributed file storage
-- [ ] Real-time collaboration features
-
----
-
-**Made with ❤️ for secure file management**
-
-Last Updated: October 2024
